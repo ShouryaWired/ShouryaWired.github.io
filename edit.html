@@ -418,7 +418,18 @@
         content.intro = $("c-intro").value.trim();
         content.email = $("c-email").value.trim();
         content.github = $("c-github").value.trim();
-        content.projects = (content.projects || []).filter((p) => p && p.title && p.title.trim());
+        // read projects straight from the editor rows — always current
+        content.projects = Array.from($("proj-editor").querySelectorAll(".proj-edit"))
+          .map((row) => {
+            const inputs = row.querySelectorAll("input");
+            const ta = row.querySelector("textarea");
+            return {
+              title: (inputs[0] ? inputs[0].value : "").trim(),
+              url: (inputs[1] ? inputs[1].value : "").trim(),
+              description: (ta ? ta.value : "").trim(),
+            };
+          })
+          .filter((p) => p.title);
 
         let sha;
         try { sha = (await getFile("data/content.json")).sha; } catch (e) { sha = null; }
