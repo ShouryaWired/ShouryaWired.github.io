@@ -2,12 +2,12 @@
   "posts": [
     {
       "slug": "first-post",
-      "title": "First post",
+      "title": "First-Post of the evening.",
       "date": "2026-12-09",
       "tags": [
         "meta"
       ],
-      "excerpt": "What this site is and how it works."
+      "excerpt": "Hello, I have created this space for me to post stuff which no one would read. I'll use this space for project updates and notes."
     }
   ]
 }
