@@ -26,7 +26,7 @@
 
     <section id="list-view" class="page-intro">
       <h1>Thoughts</h1>
-      <p class="sub">Notes, ideas and achievements — posted whenever they deserve pixels.</p>
+      <p class="sub">Project updates and notes.</p>
       <div id="post-list" aria-live="polite">
         <p class="empty-note">Loading posts…</p>
       </div>
@@ -199,7 +199,7 @@
 
       const box = $("post-list");
       if (!posts.length) {
-        box.innerHTML = '<p class="empty-note">No posts yet — the first one is always the hardest.</p>';
+        box.innerHTML = '<p class="empty-note">No posts yet.</p>';
         return;
       }
       box.innerHTML = posts.map((p) => `
@@ -228,7 +228,7 @@
         if (!res.ok) throw new Error("post " + res.status);
         $("art-body").innerHTML = renderMarkdown(await res.text());
       } catch (e) {
-        $("art-body").innerHTML = '<p class="empty-note">Couldn\'t load this post. Refresh in a moment.</p>';
+        $("art-body").innerHTML = '<p class="empty-note">Couldn\'t load this post.</p>';
       }
     }
 
@@ -243,7 +243,7 @@
         await loadIndex();
       } catch (e) {
         $("post-list").innerHTML =
-          '<p class="empty-note">Couldn\'t reach the posts feed. Refresh in a moment.</p>';
+          '<p class="empty-note">Couldn\'t load posts right now.</p>';
         return;
       }
       route();

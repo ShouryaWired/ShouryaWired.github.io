@@ -464,6 +464,77 @@ a { color: var(--text); }
   word-break: break-all;
 }
 
+.manage-list .empty-row,
+.manage-list li.empty-row {
+  border: none;
+  color: var(--faint);
+  font-size: 0.9rem;
+}
+
+.row-btns { display: inline-flex; gap: 0.45rem; }
+
+.label-dim { font-weight: 400; color: var(--faint); }
+
+.form-actions { margin-top: 1.5rem; display: flex; gap: 0.8rem; }
+
+/* ---------- edit page ---------- */
+
+.lock-card {
+  max-width: 24rem;
+  padding: 1.5rem 1.5rem 1.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  margin-top: 0.4rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 1.4rem;
+  border-bottom: 1px solid var(--hairline);
+  margin: 2rem 0 1.6rem;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.45rem 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.tab-btn:hover { color: var(--text); }
+
+.tab-btn.active {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.h-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  margin: 1.8rem 0 0.9rem;
+}
+
+.proj-edit {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 1rem 1.1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.proj-edit .field { margin-bottom: 0.7rem; }
+.proj-edit textarea { min-height: 3.6rem; }
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 480px) {

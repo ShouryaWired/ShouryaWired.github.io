@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Edit | Shourya Mishra</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="site-title" href="/">Shourya Mishra</a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/thoughts.html">Thoughts</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ============ locked view ============ -->
+    <section id="lock-view" class="page-intro">
+      <h1>Edit</h1>
+      <p class="sub">Sign in to manage the site.</p>
+
+      <div class="lock-card">
+        <form id="lock-form" autocomplete="off">
+          <div class="field">
+            <label for="lock-pass">Password</label>
+            <input id="lock-pass" type="password" required autocomplete="current-password">
+          </div>
+          <button class="btn" type="submit" id="lock-btn">Unlock</button>
+        </form>
+        <p class="status" id="lock-status" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============ app view ============ -->
+    <section id="app-view" class="page-intro" hidden>
+      <h1>Edit</h1>
+      <p class="sub">Changes go live on save — the site updates within a minute.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="content" type="button">Content</button>
+        <button class="tab-btn" data-tab="posts" type="button">Posts</button>
+        <button class="tab-btn" data-tab="settings" type="button">Settings</button>
+      </div>
+
+      <!-- ===== content tab ===== -->
+      <div class="panel active" id="panel-content">
+        <form id="content-form" class="form" autocomplete="off">
+          <div class="field">
+            <label for="c-name">Name</label>
+            <input id="c-name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="c-role">Role / title line</label>
+            <input id="c-role" type="text">
+          </div>
+          <div class="field">
+            <label for="c-intro">Intro paragraph</label>
+            <textarea id="c-intro" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="c-email">Email</label>
+            <input id="c-email" type="email">
+          </div>
+          <div class="field">
+            <label for="c-github">GitHub URL</label>
+            <input id="c-github" type="url" placeholder="https://github.com/…">
+          </div>
+
+          <p class="h-sub">Projects</p>
+          <div id="proj-editor"></div>
+          <button class="btn btn-outline btn-small" type="button" id="add-project">+ Add project</button>
+
+          <div class="form-actions">
+            <button class="btn" type="submit" id="content-save">Save changes</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ===== posts tab ===== -->
+      <div class="panel" id="panel-posts">
+        <form id="post-form" class="form" autocomplete="off">
+          <p class="h-sub" id="post-form-title">New post</p>
+          <div class="field">
+            <label for="p-title">Title</label>
+            <input id="p-title" type="text" required maxlength="120">
+          </div>
+          <div class="field">
+            <label for="p-tags">Tags <span class="label-dim">(comma separated, optional)</span></label>
+            <input id="p-tags" type="text">
+          </div>
+          <div class="field">
+            <label for="p-body">Post (markdown)</label>
+            <textarea id="p-body" class="mono" required></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit" id="post-save">Publish</button>
+            <button class="btn btn-outline" type="button" id="post-cancel" hidden>Cancel edit</button>
+          </div>
+        </form>
+
+        <p class="h-sub">Existing posts</p>
+        <ul class="manage-list" id="manage-list"></ul>
+      </div>
+
+      <!-- ===== settings tab ===== -->
+      <div class="panel" id="panel-settings">
+        <form id="pw-form" class="form" autocomplete="off">
+          <p class="h-sub">Change password</p>
+          <div class="field">
+            <label for="pw1">New password</label>
+            <input id="pw1" type="password" required autocomplete="new-password" minlength="8">
+            <p class="hint">At least 8 characters. Anyone with this password can edit the site.</p>
+          </div>
+          <div class="field">
+            <label for="pw2">Repeat new password</label>
+            <input id="pw2" type="password" required autocomplete="new-password">
+          </div>
+          <button class="btn" type="submit" id="pw-btn">Change password</button>
+        </form>
+
+        <form id="tok-form" class="form" autocomplete="off">
+          <p class="h-sub">Update stored token</p>
+          <div class="field">
+            <label for="tok-in">GitHub token</label>
+            <input id="tok-in" type="password" placeholder="github_pat_…" autocomplete="off">
+            <p class="hint">Use this after regenerating your GitHub token. It is encrypted with your password and stored in <code>data/admin.enc</code>.</p>
+          </div>
+          <button class="btn" type="submit" id="tok-btn">Update token</button>
+        </form>
+
+        <p class="hint" style="margin-top:2.4rem">
+          How sign-in works: the GitHub token is stored in this repository
+          encrypted with AES-GCM; the key is derived from your password with
+          PBKDF2 (310,000 iterations). Decryption happens in your browser and
+          the token is used only to talk to the GitHub API.
+        </p>
+
+        <div style="margin-top:2rem">
+          <button class="btn btn-outline" type="button" id="signout-btn">Sign out</button>
+        </div>
+      </div>
+
+      <p class="status" id="status" aria-live="polite" hidden></p>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="year">2026</span> Shourya Mishra</p>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const REPO = "ShouryaWired/ShouryaWired.github.io";
+    const API = `https://api.github.com/repos/${REPO}`;
+    const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
+    const ITER = 310000;
+
+    const $ = (id) => document.getElementById(id);
+    const te = new TextEncoder(), td = new TextDecoder();
+
+    $("year").textContent = new Date().getFullYear();
+
+    let TOKEN = null;      // decrypted PAT (session only, never stored)
+    let PASSWORD = null;   // session only
+
+    /* ---------- base64 helpers ---------- */
+    function b2b64(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i += 0x8000)
+        s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    }
+    function b642b(s) {
+      const bin = atob(String(s).replace(/\n/g, ""));
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    /* ---------- crypto ---------- */
+    async function deriveKey(pass, salt, iter) {
+      const km = await crypto.subtle.importKey("raw", te.encode(pass), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" },
+        km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+      );
+    }
+    async function encryptToken(pass, token) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(pass, salt, ITER);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, te.encode(token)));
+      return { v: 1, kdf: "PBKDF2-SHA256", iter: ITER, salt: b2b64(salt), iv: b2b64(iv), ct: b2b64(ct) };
+    }
+    async function decryptToken(pass, blob) {
+      const key = await deriveKey(pass, b642b(blob.salt), blob.iter);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b642b(blob.iv) }, key, b642b(blob.ct));
+      return td.decode(pt);
+    }
+
+    /* ---------- status ---------- */
+    function setStatus(msg, cls) {
+      const el = $("status");
+      el.hidden = false; el.textContent = msg; el.className = "status " + (cls || "");
+    }
+    function lockStatus(msg, cls) {
+      const el = $("lock-status");
+      el.hidden = false; el.textContent = msg; el.className = "status " + (cls || "");
+    }
+
+    /* ---------- github api ---------- */
+    async function gh(path, opts = {}) {
+      const headers = {
+        Authorization: "Bearer " + TOKEN,
+        Accept: "application/vnd.github+json",
+        ...((opts.body && { "Content-Type": "application/json" }) || {}),
+      };
+      return fetch(API + path, { ...opts, headers, cache: "no-store" });
+    }
+    async function getFile(path) {
+      const r = await gh("/contents/" + path);
+      if (!r.ok) throw new Error(`couldn't read ${path} (HTTP ${r.status})`);
+      const j = await r.json();
+      return { sha: j.sha, text: td.decode(b642b(j.content)) };
+    }
+    async function putFile(path, message, text, sha) {
+      const body = { message, content: b2b64(te.encode(text)) };
+      if (sha) body.sha = sha;
+      const r = await gh("/contents/" + path, { method: "PUT", body: JSON.stringify(body) });
+      if (!r.ok) {
+        let detail = "";
+        try { detail = (await r.json()).message || ""; } catch (e) {}
+        const err = new Error(`couldn't save ${path} (HTTP ${r.status}${detail ? ": " + detail : ""})`);
+        err.status = r.status;
+        throw err;
+      }
+      return r.json();
+    }
+
+    /* ---------- admin.enc handling ---------- */
+    let encBlob = null;
+
+    async function loadEnc() {
+      if (encBlob) return encBlob;
+      // API first (fresh), CDN fallback
+      try {
+        const r = await fetch(
+          `https://api.github.com/repos/${REPO}/contents/data/admin.enc?v=${Date.now()}`,
+          { cache: "no-store" }
+        );
+        if (r.ok) {
+          const j = await r.json();
+          encBlob = JSON.parse(td.decode(b642b(j.content)));
+          return encBlob;
+        }
+      } catch (e) { /* fall through */ }
+      const r2 = await fetch(`${RAW}/data/admin.enc?v=${Date.now()}`);
+      if (!r2.ok) throw new Error(`couldn't load the credentials file (HTTP ${r2.status})`);
+      encBlob = await r2.json();
+      return encBlob;
+    }
+
+    async function saveEnc(blob) {
+      const cur = await getFile("data/admin.enc");
+      const res = await putFile("data/admin.enc", "update edit credentials",
+                                JSON.stringify(blob, null, 2) + "\n", cur.sha);
+      encBlob = blob;
+      return res;
+    }
+
+    /* ---------- unlock ---------- */
+    $("lock-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const pass = $("lock-pass").value;
+      const btn = $("lock-btn");
+      btn.disabled = true; btn.textContent = "Unlocking…";
+      lockStatus("Checking password…");
+      try {
+        const blob = await loadEnc();
+        let token;
+        try {
+          token = await decryptToken(pass, blob);
+        } catch (e) {
+          throw new Error("Wrong password.");
+        }
+        const verify = await fetch(API, {
+          headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+          cache: "no-store",
+        });
+        if (verify.status === 401 || verify.status === 403) {
+          throw new Error("The stored token no longer works. Regenerate a GitHub token, then update data/admin.enc (Settings on a signed-in device, or: github.com → Settings → Developer settings → Fine-grained tokens → Contents read+write on this repo).");
+        }
+        if (!verify.ok) throw new Error(`GitHub check failed (HTTP ${verify.status}).`);
+
+        TOKEN = token; PASSWORD = pass;
+        enterApp();
+      } catch (e) {
+        lockStatus(e.message || String(e), "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "Unlock";
+      }
+    });
+
+    function enterApp() {
+      $("lock-view").hidden = true;
+      $("app-view").hidden = false;
+      loadContentForm();
+      loadManageList();
+    }
+
+    $("signout-btn").addEventListener("click", () => {
+      TOKEN = null; PASSWORD = null;
+      $("app-view").hidden = true;
+      $("lock-view").hidden = false;
+      $("lock-pass").value = "";
+      const s = $("lock-status"); s.hidden = true;
+      lockStatus("Signed out.", "ok");
+    });
+
+    /* ---------- tabs ---------- */
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".panel").forEach((p) =>
+          p.classList.toggle("active", p.id === "panel-" + b.dataset.tab));
+      });
+    });
+
+    /* ================= CONTENT TAB ================= */
+    let content = null;
+
+    async function loadContentForm() {
+      try {
+        const f = await getFile("data/content.json");
+        content = JSON.parse(f.text);
+      } catch (e) {
+        setStatus(e.message, "err");
+        return;
+      }
+      $("c-name").value = content.name || "";
+      $("c-role").value = content.role || "";
+      $("c-intro").value = content.intro || "";
+      $("c-email").value = content.email || "";
+      $("c-github").value = content.github || "";
+      renderProjEditor();
+    }
+
+    function projRow(p) {
+      const row = document.createElement("div");
+      row.className = "proj-edit";
+
+      const f1 = document.createElement("div"); f1.className = "field";
+      const l1 = document.createElement("label"); l1.textContent = "Title";
+      const i1 = document.createElement("input"); i1.type = "text"; i1.value = p.title || "";
+      i1.addEventListener("input", () => { p.title = i1.value; });
+      f1.append(l1, i1);
+
+      const f2 = document.createElement("div"); f2.className = "field";
+      const l2 = document.createElement("label"); l2.textContent = "URL";
+      const i2 = document.createElement("input"); i2.type = "text"; i2.value = p.url || "";
+      i2.placeholder = "https://github.com/you/repo";
+      i2.addEventListener("input", () => { p.url = i2.value; });
+      f2.append(l2, i2);
+
+      const f3 = document.createElement("div"); f3.className = "field";
+      const l3 = document.createElement("label"); l3.textContent = "Description";
+      const i3 = document.createElement("textarea"); i3.rows = 2; i3.value = p.description || "";
+      i3.addEventListener("input", () => { p.description = i3.value; });
+      f3.append(l3, i3);
+
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn btn-outline btn-small"; del.textContent = "Remove";
+      del.addEventListener("click", () => {
+        content.projects = content.projects.filter((x) => x !== p);
+        renderProjEditor();
+      });
+
+      row.append(f1, f2, f3, del);
+      return row;
+    }
+
+    function renderProjEditor() {
+      const box = $("proj-editor");
+      box.textContent = "";
+      if (!content || !Array.isArray(content.projects)) return;
+      for (const p of content.projects) box.appendChild(projRow(p));
+    }
+
+    $("add-project").addEventListener("click", () => {
+      if (!content.projects) content.projects = [];
+      content.projects.push({ title: "", url: "", description: "" });
+      renderProjEditor();
+      const rows = $("proj-editor").querySelectorAll(".proj-edit input");
+      if (rows.length) rows[rows.length - 1].focus();
+    });
+
+    $("content-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const btn = $("content-save");
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        content.name = $("c-name").value.trim();
+        content.role = $("c-role").value.trim();
+        content.intro = $("c-intro").value.trim();
+        content.email = $("c-email").value.trim();
+        content.github = $("c-github").value.trim();
+        content.projects = (content.projects || []).filter((p) => p && p.title && p.title.trim());
+
+        let sha;
+        try { sha = (await getFile("data/content.json")).sha; } catch (e) { sha = null; }
+        try {
+          await putFile("data/content.json", "update site content",
+                        JSON.stringify(content, null, 2) + "\n", sha);
+        } catch (e) {
+          if (e.status === 409 || e.status === 422) {
+            sha = (await getFile("data/content.json")).sha;
+            await putFile("data/content.json", "update site content",
+                          JSON.stringify(content, null, 2) + "\n", sha);
+          } else throw e;
+        }
+        setStatus("Saved. The site updates within a minute.", "ok");
+        renderProjEditor();
+      } catch (e) {
+        setStatus(e.message || String(e), "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "Save changes";
+      }
+    });
+
+    /* ================= POSTS TAB ================= */
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function slugify(title) {
+      const base = title.toLowerCase().normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+      return base || "post";
+    }
+
+    function excerptOf(body, n = 155) {
+      const t = String(body)
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/\n\s*[-*]\s+/g, " ")
+        .replace(/[#>*_`~]+/g, " ")
+        .replace(/\s+/g, " ").trim();
+      return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
+    }
+
+    const today = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    function parsePost(md) {
+      const fm = { title: "", date: today(), tags: [] };
+      let body = md;
+      const m = md.match(/^---\n([\s\S]*?)\n---\n?/);
+      if (m) {
+        body = md.slice(m[0].length);
+        for (const line of m[1].split("\n")) {
+          const kv = line.match(/^(\w+):\s*(.*)$/);
+          if (!kv) continue;
+          if (kv[1] === "title") fm.title = kv[2].trim();
+          if (kv[1] === "date") fm.date = kv[2].trim();
+          if (kv[1] === "tags") fm.tags = kv[2].split(",").map((s) => s.trim()).filter(Boolean);
+        }
+      }
+      return { fm, body: body.replace(/^\n+/, "") };
+    }
+
+    const buildPost = (title, date, tags, body) =>
+      `---\ntitle: ${title}\ndate: ${date}\ntags: ${tags.join(", ")}\n---\n\n${body}\n`;
+
+    let editing = null; // { slug, sha, date } when editing an existing post
+
+    function resetPostForm() {
+      editing = null;
+      $("post-form").reset();
+      $("post-form-title").textContent = "New post";
+      $("post-save").textContent = "Publish";
+      $("post-cancel").hidden = true;
+    }
+
+    $("post-cancel").addEventListener("click", resetPostForm);
+
+    $("post-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const title = $("p-title").value.trim();
+      const body = $("p-body").value.replace(/\r\n/g, "\n").trim();
+      const tags = $("p-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
+      if (!title || !body) return;
+
+      const btn = $("post-save");
+      btn.disabled = true;
+      btn.textContent = editing ? "Saving…" : "Publishing…";
+      try {
+        let slug;
+        if (editing) {
+          slug = editing.slug;
+          const md = buildPost(title, editing.date, tags, body);
+          await putFile(`posts/${slug}.md`, `edit post: ${title}`, md, editing.sha);
+        } else {
+          const date = today();
+          const md = buildPost(title, date, tags, body);
+          const base = slugify(title);
+          slug = base;
+          let attempt = 2;
+          for (;;) {
+            // check existence first so we don't clobber anything
+            const check = await gh(`/contents/posts/${encodeURIComponent(slug)}.md`);
+            if (check.status === 404) {
+              await putFile(`posts/${slug}.md`, `post: ${title}`, md, null);
+              break;
+            }
+            if (!check.ok) throw new Error(`couldn't check the repo (HTTP ${check.status}).`);
+            slug = `${base}-${attempt++}`;
+            if (attempt > 8) throw new Error("couldn't find a free filename for this post.");
+          }
+        }
+
+        // update the index
+        const idxFile = await getFile("posts/index.json");
+        const idx = JSON.parse(idxFile.text);
+        let list = idx.posts || [];
+        const entry = { slug, title, date: editing ? editing.date : today(), tags, excerpt: excerptOf(body) };
+        if (editing) list = list.map((p) => (p.slug === slug ? entry : p));
+        else list = [entry, ...list.filter((p) => p.slug !== slug)];
+        await putFile("posts/index.json", `update post index`,
+                      JSON.stringify({ posts: list }, null, 2) + "\n", idxFile.sha);
+
+        setStatus(editing ? `Saved “${title}”.` : `Published “${title}” — on the Thoughts page within a minute.`, "ok");
+        resetPostForm();
+        loadManageList();
+      } catch (e) {
+        setStatus(e.message || String(e), "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editing ? "Save" : "Publish";
+      }
+    });
+
+    async function loadManageList() {
+      const ul = $("manage-list");
+      if (!TOKEN) return;
+      try {
+        const r = await gh("/contents/posts");
+        if (!r.ok) {
+          ul.innerHTML = `<li class="empty-row">Couldn't load posts (HTTP ${r.status}).</li>`;
+          return;
+        }
+        const files = (await r.json())
+          .filter((f) => f.type === "file" && f.name.endsWith(".md"))
+          .sort((a, b) => b.name.localeCompare(a.name));
+
+        if (!files.length) {
+          ul.innerHTML = '<li class="empty-row">No posts yet.</li>';
+          return;
+        }
+        ul.textContent = "";
+        for (const f of files) {
+          const slug = f.name.replace(/\.md$/, "");
+          const li = document.createElement("li");
+
+          const name = document.createElement("span");
+          name.className = "fname"; name.textContent = f.name;
+
+          const btns = document.createElement("span");
+          btns.className = "row-btns";
+
+          const be = document.createElement("button");
+          be.type = "button"; be.className = "btn btn-outline btn-small"; be.textContent = "edit";
+          be.addEventListener("click", async () => {
+            try {
+              setStatus(`Loading ${f.name}…`);
+              const file = await getFile(`posts/${slug}.md`);
+              const { fm, body } = parsePost(file.text);
+              editing = { slug, sha: file.sha, date: fm.date || today() };
+              $("p-title").value = fm.title;
+              $("p-tags").value = (fm.tags || []).join(", ");
+              $("p-body").value = body;
+              $("post-form-title").textContent = `Edit post — ${slug}`;
+              $("post-save").textContent = "Save";
+              $("post-cancel").hidden = false;
+              setStatus("");
+              $("p-title").focus();
+              window.scrollTo(0, 0);
+            } catch (e) {
+              setStatus(e.message || String(e), "err");
+            }
+          });
+
+          const bd = document.createElement("button");
+          bd.type = "button"; bd.className = "btn btn-outline btn-small"; bd.textContent = "delete";
+          bd.addEventListener("click", async () => {
+            bd.disabled = true;
+            try {
+              const del = await gh(`/contents/posts/${encodeURIComponent(slug)}.md`, {
+                method: "DELETE",
+                body: JSON.stringify({ sha: f.sha, message: `delete post: ${slug}` }),
+              });
+              if (!del.ok) throw new Error("HTTP " + del.status);
+              const idxFile = await getFile("posts/index.json");
+              const idx = JSON.parse(idxFile.text);
+              const list = (idx.posts || []).filter((p) => p.slug !== slug);
+              await putFile("posts/index.json", `delete post: ${slug} (index)`,
+                            JSON.stringify({ posts: list }, null, 2) + "\n", idxFile.sha);
+              if (editing && editing.slug === slug) resetPostForm();
+              setStatus(`Deleted “${slug}”.`, "ok");
+              loadManageList();
+            } catch (e) {
+              setStatus("Delete failed: " + (e.message || e), "err");
+              bd.disabled = false;
+            }
+          });
+
+          btns.append(be, bd);
+          li.append(name, btns);
+          ul.appendChild(li);
+        }
+      } catch (e) {
+        ul.innerHTML = '<li class="empty-row">Couldn\'t load posts.</li>';
+      }
+    }
+
+    /* ================= SETTINGS TAB ================= */
+    $("pw-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const p1 = $("pw1").value, p2 = $("pw2").value;
+      if (p1 !== p2) { setStatus("The two passwords don't match.", "err"); return; }
+      if (p1.length < 8) { setStatus("Password must be at least 8 characters.", "err"); return; }
+      const btn = $("pw-btn");
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        const blob = await encryptToken(p1, TOKEN);
+        await saveEnc(blob);
+        PASSWORD = p1;
+        $("pw1").value = ""; $("pw2").value = "";
+        setStatus("Password changed. Use the new one next time you sign in.", "ok");
+      } catch (e) {
+        setStatus(e.message || String(e), "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "Change password";
+      }
+    });
+
+    $("tok-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const tok = $("tok-in").value.trim();
+      if (!tok) return;
+      const btn = $("tok-btn");
+      btn.disabled = true; btn.textContent = "Updating…";
+      try {
+        const verify = await fetch(API, {
+          headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" },
+          cache: "no-store",
+        });
+        if (!verify.ok) throw new Error(`That token doesn't work (HTTP ${verify.status}).`);
+        TOKEN = tok;
+        const blob = await encryptToken(PASSWORD, TOKEN);
+        await saveEnc(blob);
+        $("tok-in").value = "";
+        setStatus("Stored token updated.", "ok");
+      } catch (e) {
+        setStatus(e.message || String(e), "err");
+      } finally {
+        btn.disabled = false; btn.textContent = "Update token";
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
