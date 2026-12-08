@@ -1,13 +1,13 @@
 {
   "name": "Shourya Mishra",
-  "role": "Software developer — edited test",
+  "role": "Software developer",
   "intro": "I write Python and build tools around open-source LLMs. Everything I make is open on GitHub.",
   "email": "shouryaxdev@gmail.com",
   "github": "https://github.com/ShouryaWired",
   "projects": [
     {
       "title": "TunnelBot",
-      "url": "https://github.com/ShouryaWired/TunnelBot",
+      "url": "https://github.com/ShouryaWired/TunnelBot/tree/main",
       "description": "Runs a 27B LLM on free Colab GPUs and connects it to OpenCode through a Cloudflare tunnel."
     },
     {
