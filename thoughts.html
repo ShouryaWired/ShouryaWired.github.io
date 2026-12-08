@@ -106,6 +106,25 @@
           continue;
         }
 
+        if ((m = line.match(/^\s*\|/))) {
+          const rows = [];
+          while (i < lines.length && /^\s*\|/.test(lines[i])) {
+            rows.push(lines[i].trim()); i++;
+          }
+          // drop the |---|---| separator row
+          const body = rows.filter((r) => !/^\|[\s:|-]+\|?$/.test(r));
+          const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+          if (body.length) {
+            const head = cells(body[0]);
+            const rest = body.slice(1).map(cells);
+            html += "<table><thead><tr>" + head.map((c) => `<th>${inline(c)}</th>`).join("") +
+                    "</tr></thead><tbody>" +
+                    rest.map((r) => "<tr>" + r.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") +
+                    "</tbody></table>";
+          }
+          continue;
+        }
+
         if ((m = line.match(/^\s*[-*]\s+/))) {
           const items = [];
           while (i < lines.length && (m = lines[i].match(/^\s*[-*]\s+(.*)/))) {
@@ -126,7 +145,7 @@
 
         const p = [line]; i++;
         while (i < lines.length && !/^\s*$/.test(lines[i]) &&
-               !/^(#{1,4}\s|>\s?|\s*[-*]\s|\s*\d+\.\s|\x00B)/.test(lines[i])) {
+               !/^(#{1,4}\s|>\s?|\s*[-*]\s|\s*\d+\.\s|\s*\||\x00B)/.test(lines[i])) {
           p.push(lines[i]); i++;
         }
         html += `<p>${inline(p.join(" "))}</p>`;
