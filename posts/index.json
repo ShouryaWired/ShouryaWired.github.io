@@ -4,14 +4,19 @@
       "slug": "tunnelbot-is-live",
       "title": "TunnelBot is live",
       "date": "2026-12-09",
-      "tags": ["project", "ai"],
-      "excerpt": "A single Colab notebook that runs a 27B LLM on a free T4 GPU and connects it to OpenCode through a Cloudflare tunnel."
+      "tags": [
+        "project",
+        "ai"
+      ],
+      "excerpt": "TunnelBot is a single Colab notebook that: 1. loads qwen2.5:27b (32K context) with Ollama, 2. runs it on a free T4 GPU, 3. exposes it through a Cloudflare…"
     },
     {
       "slug": "first-post",
       "title": "First post",
       "date": "2026-12-09",
-      "tags": ["meta"],
+      "tags": [
+        "meta"
+      ],
       "excerpt": "What this site is and how it works."
     }
   ]
