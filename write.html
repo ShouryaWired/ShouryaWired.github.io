@@ -141,7 +141,7 @@
         "Accept": "application/vnd.github+json",
         ...((opts.body && { "Content-Type": "application/json" }) || {}),
       };
-      return fetch(API + path, { ...opts, headers });
+      return fetch(API + path, { ...opts, headers, cache: "no-store" });
     }
 
     function slugify(title) {
@@ -156,12 +156,16 @@
       const t = String(body)
         .replace(/```[\s\S]*?```/g, " ")
         .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/\n\s*[-*]\s+/g, " ")
         .replace(/[#>*_`~]+/g, " ")
         .replace(/\s+/g, " ").trim();
       return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
     }
 
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
 
     /* ---------- publish ---------- */
     $("post-form").addEventListener("submit", async (ev) => {
@@ -224,8 +228,9 @@
         if (!putIdx.ok) throw new Error(`Post committed, but the index update failed (HTTP ${putIdx.status}). Open an issue… or just try again with a fresh title.`);
 
         setStatus(`Published “${title}” ✓  — it should appear on the Thoughts page within a minute.\nView it: https://shouryawired.github.io/thoughts.html#${slug}`, "ok");
+        const keep = getToken();
         $("post-form").reset();
-        tokenInput.value = getToken(); // keep token after reset
+        tokenInput.value = keep; // keep token after reset
         loadManageList();
       } catch (e) {
         setStatus(e.message || String(e), "err");

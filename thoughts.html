@@ -157,11 +157,29 @@
     /* ---------- data ---------- */
     let posts = [];
 
+    const byDateDesc = (a, b) => (b.date || "").localeCompare(a.date || "");
+    const b64decode = (b64) => decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
+
     async function loadIndex() {
+      // 1) GitHub contents API — always fresh (bypasses CDN cache)
+      try {
+        const r = await fetch(
+          `https://api.github.com/repos/${REPO}/contents/posts/index.json?v=${Date.now()}`,
+          { cache: "no-store" }
+        );
+        if (r.ok) {
+          const j = await r.json();
+          const data = JSON.parse(b64decode(j.content));
+          posts = (data.posts || []).slice().sort(byDateDesc);
+          return;
+        }
+      } catch (e) { /* fall through to CDN */ }
+
+      // 2) raw CDN fallback
       const res = await fetch(`${RAW}/posts/index.json?v=${Date.now()}`);
       if (!res.ok) throw new Error("index " + res.status);
       const data = await res.json();
-      posts = (data.posts || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      posts = (data.posts || []).slice().sort(byDateDesc);
     }
 
     const fmtDate = (iso) => {
