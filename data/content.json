@@ -7,7 +7,7 @@
   "projects": [
     {
       "title": "TunnelBot",
-      "url": "https://github.com/ShouryaWired/TunnelBot/tree/main",
+      "url": "https://github.com/ShouryaWired/TunnelBot",
       "description": "Runs a 27B LLM on free Colab GPUs and connects it to OpenCode through a Cloudflare tunnel."
     },
     {
