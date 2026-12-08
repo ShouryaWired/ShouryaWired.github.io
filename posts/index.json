@@ -1,0 +1,18 @@
+{
+  "posts": [
+    {
+      "slug": "hello-world",
+      "title": "Hello, world",
+      "date": "2026-12-09",
+      "tags": ["meta"],
+      "excerpt": "Why this site exists, and how I post to it from a browser in about thirty seconds."
+    },
+    {
+      "slug": "shipped-tunnelbot",
+      "title": "Shipped: TunnelBot — a 27B LLM on a free GPU",
+      "date": "2026-12-09",
+      "tags": ["achievement", "ai"],
+      "excerpt": "27 billion parameters, 32K context, running on a free Colab T4 and tunneled into OpenCode. Total cost: $0.00."
+    }
+  ]
+}

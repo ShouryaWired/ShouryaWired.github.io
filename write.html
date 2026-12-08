@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Write | Shourya Mishra</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="site-title" href="/">Shourya Mishra</a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/thoughts.html">Thoughts</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="page-intro">
+      <h1>Write</h1>
+      <p class="sub">Post a thought or an achievement straight to your site.</p>
+
+      <div class="notice">
+        This is your private posting page — it isn't linked anywhere on the site.
+        Your GitHub token is kept only in this browser (never stored in the repo).
+        If you're on a shared device, untick "keep me signed in" and sign out when done.
+      </div>
+
+      <form id="post-form" class="form" autocomplete="off">
+        <div class="field">
+          <label for="f-title">Title</label>
+          <input id="f-title" type="text" required maxlength="120" placeholder="Shipped something cool">
+        </div>
+
+        <div class="field">
+          <label for="f-tags">Tags <span style="font-weight:400;color:var(--faint)">(comma separated, optional)</span></label>
+          <input id="f-tags" type="text" placeholder="achievement, ai">
+        </div>
+
+        <div class="field">
+          <label for="f-body">Post</label>
+          <textarea id="f-body" class="mono" required placeholder="Markdown works: **bold**, *italic*, `code`, [links](https://), lists, quotes…"></textarea>
+          <p class="hint">Markdown is supported. What you write is committed to your repo and appears on the Thoughts page.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-token">GitHub token</label>
+          <input id="f-token" type="password" placeholder="github_pat_…" autocomplete="off">
+          <p class="hint">A fine-grained token with <em>Contents: Read and write</em> access to
+            <span style="font-family:ui-monospace,Menlo,Consolas,monospace">ShouryaWired.github.io</span>.
+            Get one at github.com/settings/personal-access-tokens.</p>
+        </div>
+
+        <div class="field">
+          <label style="font-weight:400">
+            <input type="checkbox" id="f-remember" style="width:auto"> keep me signed in on this browser
+          </label>
+        </div>
+
+        <button class="btn" type="submit" id="publish-btn">Publish</button>
+        <button class="btn btn-outline" type="button" id="signout-btn">Sign out</button>
+      </form>
+
+      <p class="status" id="status" aria-live="polite" hidden></p>
+
+      <div class="section" style="margin-top:3.2rem">
+        <h2>Existing posts</h2>
+        <ul class="manage-list" id="manage-list">
+          <li style="border:none;color:var(--faint);font-size:.9rem">Sign in above to manage posts.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="year">2026</span> Shourya Mishra</p>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const REPO = "ShouryaWired/ShouryaWired.github.io";
+    const API = `https://api.github.com/repos/${REPO}`;
+    const $ = (id) => document.getElementById(id);
+
+    $("year").textContent = new Date().getFullYear();
+
+    /* ---------- token storage (browser only, never in the repo) ---------- */
+    const tokenInput = $("f-token");
+    const remember = $("f-remember");
+
+    if (sessionStorage.getItem("gh_token")) {
+      tokenInput.value = sessionStorage.getItem("gh_token");
+    } else if (localStorage.getItem("gh_token")) {
+      tokenInput.value = localStorage.getItem("gh_token");
+      remember.checked = true;
+    }
+
+    function saveToken() {
+      const v = tokenInput.value.trim();
+      if (!v) return;
+      (remember.checked ? localStorage : sessionStorage).setItem("gh_token", v);
+    }
+
+    function getToken() { return tokenInput.value.trim(); }
+
+    $("signout-btn").addEventListener("click", () => {
+      sessionStorage.removeItem("gh_token");
+      localStorage.removeItem("gh_token");
+      tokenInput.value = "";
+      remember.checked = false;
+      setStatus("Signed out — token cleared from this browser.", "ok");
+      loadManageList();
+    });
+
+    /* ---------- helpers ---------- */
+    const b64encode = (str) => btoa(unescape(encodeURIComponent(str)));
+    const b64decode = (b64) => decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
+
+    function setStatus(msg, cls) {
+      const el = $("status");
+      el.hidden = false;
+      el.textContent = msg;
+      el.className = "status " + (cls || "");
+    }
+
+    async function api(path, opts = {}) {
+      const headers = {
+        "Authorization": "Bearer " + getToken(),
+        "Accept": "application/vnd.github+json",
+        ...((opts.body && { "Content-Type": "application/json" }) || {}),
+      };
+      return fetch(API + path, { ...opts, headers });
+    }
+
+    function slugify(title) {
+      const base = title.toLowerCase().normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+      return base || "post";
+    }
+
+    function excerptOf(body, n = 155) {
+      const t = String(body)
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[#>*_`~]+/g, " ")
+        .replace(/\s+/g, " ").trim();
+      return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
+    }
+
+    const today = () => new Date().toISOString().slice(0, 10);
+
+    /* ---------- publish ---------- */
+    $("post-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const btn = $("publish-btn");
+      const title = $("f-title").value.trim();
+      const body = $("f-body").value.replace(/\r\n/g, "\n").trim();
+      const tags = $("f-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
+      const date = today();
+
+      if (!title || !body) return;
+      if (!getToken()) { setStatus("Enter your GitHub token first.", "err"); return; }
+
+      btn.disabled = true;
+      btn.textContent = "Publishing…";
+
+      try {
+        saveToken();
+
+        const fm = `---\ntitle: ${title}\ndate: ${date}\ntags: ${tags.join(", ")}\n---\n\n`;
+        const md = fm + body + "\n";
+
+        // 1) commit the markdown file (retry with -2, -3 … if the slug exists)
+        const base = slugify(title);
+        let slug = base, attempt = 2, put = null;
+        while (true) {
+          put = await api(`/contents/posts/${encodeURIComponent(slug)}.md`, {
+            method: "PUT",
+            body: JSON.stringify({ message: `post: ${title}`, content: b64encode(md) }),
+          });
+          if (put.ok) break;
+          if ((put.status === 422 || put.status === 409) && attempt <= 6) {
+            slug = `${base}-${attempt++}`;
+            continue;
+          }
+          throw new Error(`Couldn't commit the post (HTTP ${put.status}). Check the token has Contents read+write on this repo.`);
+        }
+
+        // 2) update the index
+        let list = [], sha = null;
+        const idx = await api("/contents/posts/index.json");
+        if (idx.ok) {
+          const j = await idx.json();
+          sha = j.sha;
+          list = JSON.parse(b64decode(j.content)).posts || [];
+        } else if (idx.status !== 404) {
+          throw new Error(`Couldn't read the post index (HTTP ${idx.status}).`);
+        }
+        list = list.filter((p) => p.slug !== slug);
+        list.unshift({ slug, title, date, tags, excerpt: excerptOf(body) });
+
+        const putIdx = await api("/contents/posts/index.json", {
+          method: "PUT",
+          body: JSON.stringify({
+            message: `post: ${title} (index)`,
+            content: b64encode(JSON.stringify({ posts: list }, null, 2) + "\n"),
+            ...(sha && { sha }),
+          }),
+        });
+        if (!putIdx.ok) throw new Error(`Post committed, but the index update failed (HTTP ${putIdx.status}). Open an issue… or just try again with a fresh title.`);
+
+        setStatus(`Published “${title}” ✓  — it should appear on the Thoughts page within a minute.\nView it: https://shouryawired.github.io/thoughts.html#${slug}`, "ok");
+        $("post-form").reset();
+        tokenInput.value = getToken(); // keep token after reset
+        loadManageList();
+      } catch (e) {
+        setStatus(e.message || String(e), "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish";
+      }
+    });
+
+    /* ---------- manage / delete ---------- */
+    async function loadManageList() {
+      const ul = $("manage-list");
+      if (!getToken()) {
+        ul.innerHTML = '<li style="border:none;color:var(--faint);font-size:.9rem">Sign in above to manage posts.</li>';
+        return;
+      }
+      try {
+        const res = await api("/contents/posts");
+        if (!res.ok) {
+          ul.innerHTML = `<li style="border:none;color:var(--faint);font-size:.9rem">Couldn't load posts (HTTP ${res.status}).</li>`;
+          return;
+        }
+        const files = (await res.json())
+          .filter((f) => f.type === "file" && f.name.endsWith(".md"))
+          .sort((a, b) => b.name.localeCompare(a.name));
+
+        if (!files.length) {
+          ul.innerHTML = '<li style="border:none;color:var(--faint);font-size:.9rem">No posts yet.</li>';
+          return;
+        }
+        ul.innerHTML = files.map((f) => `
+          <li>
+            <span class="fname">${f.name}</span>
+            <button class="btn btn-outline btn-small" data-slug="${f.name.replace(/\.md$/, "")}" data-sha="${f.sha}">delete</button>
+          </li>`).join("");
+
+        ul.querySelectorAll("button[data-sha]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            b.disabled = true;
+            try {
+              const del = await api(`/contents/posts/${encodeURIComponent(b.dataset.slug)}.md`, {
+                method: "DELETE",
+                body: JSON.stringify({ sha: b.dataset.sha, message: `delete post: ${b.dataset.slug}` }),
+              });
+              if (!del.ok) throw new Error("HTTP " + del.status);
+              // also remove from index
+              const idx = await api("/contents/posts/index.json");
+              if (idx.ok) {
+                const j = await idx.json();
+                let list = JSON.parse(b64decode(j.content)).posts || [];
+                list = list.filter((p) => p.slug !== b.dataset.slug);
+                await api("/contents/posts/index.json", {
+                  method: "PUT",
+                  body: JSON.stringify({
+                    message: `delete post: ${b.dataset.slug} (index)`,
+                    content: b64encode(JSON.stringify({ posts: list }, null, 2) + "\n"),
+                    sha: j.sha,
+                  }),
+                });
+              }
+              setStatus(`Deleted “${b.dataset.slug}”. It disappears from the site once the CDN cache expires (up to ~5 min).`, "ok");
+              loadManageList();
+            } catch (e) {
+              setStatus("Delete failed: " + (e.message || e), "err");
+              b.disabled = false;
+            }
+          });
+        });
+      } catch (e) {
+        ul.innerHTML = '<li style="border:none;color:var(--faint);font-size:.9rem">Couldn\'t load posts.</li>';
+      }
+    }
+
+    tokenInput.addEventListener("change", loadManageList);
+    remember.addEventListener("change", () => {
+      if (remember.checked) saveToken();
+      else localStorage.removeItem("gh_token");
+    });
+
+    loadManageList();
+  })();
+  </script>
+</body>
+</html>

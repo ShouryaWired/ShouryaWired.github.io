@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shourya Mishra | Developer</title>
+  <meta name="description" content="Shourya Mishra — developer. Personal site: projects, thoughts and contact.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="site-title" href="/">Shourya Mishra</a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/thoughts.html">Thoughts</a>
+        <a href="/#contact">Contact</a>
+        <a href="https://github.com/ShouryaWired" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="intro">
+      <h1>Shourya Mishra</h1>
+      <p class="sub">Developer · AI tinkerer · free-tier wrangler</p>
+      <p>
+        I'm Shourya. I build things with AI — usually on hardware and budgets
+        that shouldn't be able to handle them. My favourite projects are the
+        ones where the free version of something is made to work like the
+        expensive version.
+      </p>
+    </section>
+
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+
+      <article class="project">
+        <h3><a href="https://github.com/ShouryaWired/TunnelBot" target="_blank" rel="noopener">TunnelBot</a></h3>
+        <p>
+          Run a 27B LLM with 32K context on free Google Colab T4 GPUs and
+          tunnel it straight into OpenCode via Cloudflare. No API keys, no
+          subscriptions — just ollama, a T4 and a tunnel.
+        </p>
+        <a class="more" href="https://github.com/ShouryaWired/TunnelBot" target="_blank" rel="noopener">View project ↗</a>
+      </article>
+
+      <article class="project">
+        <h3><a href="/thoughts.html">This website</a></h3>
+        <p>
+          A deliberately minimal personal site with a page where I post my
+          thoughts and achievements. Posts are plain markdown files living in
+          the same repo — no frameworks, no build step.
+        </p>
+        <a class="more" href="/thoughts.html">View thoughts ↗</a>
+      </article>
+    </section>
+
+    <section id="contact" class="section">
+      <h2>Contact</h2>
+      <p>
+        Want to talk about a project, an idea, or free-tier lifehacks?
+        Send me a message — I reply fast (for a human).
+      </p>
+      <ul class="links">
+        <li><a href="mailto:shouryaxdev@gmail.com">shouryaxdev@gmail.com</a></li>
+        <li><a href="https://github.com/ShouryaWired" target="_blank" rel="noopener">github.com/ShouryaWired</a></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="year">2026</span> Shourya Mishra</p>
+    </div>
+  </footer>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

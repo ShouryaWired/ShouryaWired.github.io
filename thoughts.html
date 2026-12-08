@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thoughts | Shourya Mishra</title>
+  <meta name="description" content="Thoughts, notes and achievements by Shourya Mishra.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="site-title" href="/">Shourya Mishra</a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/thoughts.html" class="active">Thoughts</a>
+        <a href="/#contact">Contact</a>
+        <a href="https://github.com/ShouryaWired" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section id="list-view" class="page-intro">
+      <h1>Thoughts</h1>
+      <p class="sub">Notes, ideas and achievements — posted whenever they deserve pixels.</p>
+      <div id="post-list" aria-live="polite">
+        <p class="empty-note">Loading posts…</p>
+      </div>
+    </section>
+
+    <section id="article-view" class="article" hidden>
+      <a class="back" href="/thoughts.html">← All thoughts</a>
+      <h1 id="art-title"></h1>
+      <p class="post-meta" id="art-meta"></p>
+      <div class="article-body" id="art-body"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="year">2026</span> Shourya Mishra</p>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const REPO = "ShouryaWired/ShouryaWired.github.io";
+    const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
+    const $ = (id) => document.getElementById(id);
+
+    $("year").textContent = new Date().getFullYear();
+
+    /* ---------- tiny markdown renderer ---------- */
+    const esc = (s) => s
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    function inline(s) {
+      return esc(s)
+        .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function renderMarkdown(src) {
+      let text = String(src).replace(/\r\n/g, "\n")
+        .replace(/^---\n[\s\S]*?\n---\n?/, ""); // strip front-matter
+
+      const blocks = [];
+      text = text.replace(/```[a-zA-Z]*\n([\s\S]*?)```/g, (_, code) => {
+        blocks.push("<pre><code>" + esc(code) + "</code></pre>");
+        return "\x00B" + (blocks.length - 1) + "\x00";
+      });
+
+      const lines = text.split("\n");
+      let html = "", i = 0, m;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        if (/^\s*$/.test(line)) { i++; continue; }
+        if (/^\x00B\d+\x00$/.test(line.trim())) { html += line.trim(); i++; continue; }
+        if (/^(-{3,}|\*{3,})\s*$/.test(line)) { html += "<hr>"; i++; continue; }
+
+        if ((m = line.match(/^(#{1,4})\s+(.*)/))) {
+          const lvl = Math.min(m[1].length + 1, 6); // demote: page owns the h1
+          html += `<h${lvl}>${inline(m[2])}</h${lvl}>`;
+          i++; continue;
+        }
+
+        if ((m = line.match(/^>\s?(.*)/))) {
+          const q = [];
+          while (i < lines.length && /^>\s?/.test(lines[i])) {
+            q.push(lines[i].replace(/^>\s?/, "")); i++;
+          }
+          html += `<blockquote>${inline(q.join(" "))}</blockquote>`;
+          continue;
+        }
+
+        if ((m = line.match(/^\s*[-*]\s+/))) {
+          const items = [];
+          while (i < lines.length && (m = lines[i].match(/^\s*[-*]\s+(.*)/))) {
+            items.push(m[1]); i++;
+          }
+          html += "<ul>" + items.map((t) => `<li>${inline(t)}</li>`).join("") + "</ul>";
+          continue;
+        }
+
+        if ((m = line.match(/^\s*\d+\.\s+/))) {
+          const items = [];
+          while (i < lines.length && (m = lines[i].match(/^\s*\d+\.\s+(.*)/))) {
+            items.push(m[1]); i++;
+          }
+          html += "<ol>" + items.map((t) => `<li>${inline(t)}</li>`).join("") + "</ol>";
+          continue;
+        }
+
+        const p = [line]; i++;
+        while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+               !/^(#{1,4}\s|>\s?|\s*[-*]\s|\s*\d+\.\s|\x00B)/.test(lines[i])) {
+          p.push(lines[i]); i++;
+        }
+        html += `<p>${inline(p.join(" "))}</p>`;
+      }
+
+      return html.replace(/\x00B(\d+)\x00/g, (_, n) => blocks[+n]);
+    }
+
+    /* ---------- data ---------- */
+    let posts = [];
+
+    async function loadIndex() {
+      const res = await fetch(`${RAW}/posts/index.json?v=${Date.now()}`);
+      if (!res.ok) throw new Error("index " + res.status);
+      const data = await res.json();
+      posts = (data.posts || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+
+    const fmtDate = (iso) => {
+      const d = new Date(iso + "T00:00:00");
+      return isNaN(d) ? iso : d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    };
+
+    function metaLine(p) {
+      const tags = (p.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+      return `${esc(fmtDate(p.date))}${tags}`;
+    }
+
+    function renderList() {
+      $("article-view").hidden = true;
+      $("list-view").hidden = false;
+      document.title = "Thoughts | Shourya Mishra";
+
+      const box = $("post-list");
+      if (!posts.length) {
+        box.innerHTML = '<p class="empty-note">No posts yet — the first one is always the hardest.</p>';
+        return;
+      }
+      box.innerHTML = posts.map((p) => `
+        <article class="post-row">
+          <h3><a href="#${esc(p.slug)}">${esc(p.title)}</a></h3>
+          <p class="post-meta">${metaLine(p)}</p>
+          ${p.excerpt ? `<p>${esc(p.excerpt)}</p>` : ""}
+        </article>`).join("");
+    }
+
+    async function openPost(slug) {
+      const p = posts.find((x) => x.slug === slug);
+      if (!p) { location.hash = ""; renderList(); return; }
+
+      $("list-view").hidden = true;
+      const view = $("article-view");
+      view.hidden = false;
+      $("art-title").textContent = p.title;
+      $("art-meta").innerHTML = metaLine(p);
+      $("art-body").innerHTML = '<p class="empty-note">Loading…</p>';
+      document.title = `${p.title} | Shourya Mishra`;
+      window.scrollTo(0, 0);
+
+      try {
+        const res = await fetch(`${RAW}/posts/${encodeURIComponent(slug)}.md?v=${Date.now()}`);
+        if (!res.ok) throw new Error("post " + res.status);
+        $("art-body").innerHTML = renderMarkdown(await res.text());
+      } catch (e) {
+        $("art-body").innerHTML = '<p class="empty-note">Couldn\'t load this post. Refresh in a moment.</p>';
+      }
+    }
+
+    function route() {
+      const slug = decodeURIComponent(location.hash.replace(/^#/, "")).trim();
+      if (slug) openPost(slug); else renderList();
+    }
+
+    /* ---------- init ---------- */
+    (async () => {
+      try {
+        await loadIndex();
+      } catch (e) {
+        $("post-list").innerHTML =
+          '<p class="empty-note">Couldn\'t reach the posts feed. Refresh in a moment.</p>';
+        return;
+      }
+      route();
+    })();
+
+    window.addEventListener("hashchange", route);
+  })();
+  </script>
+</body>
+</html>
