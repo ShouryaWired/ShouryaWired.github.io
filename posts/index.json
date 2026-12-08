@@ -1,6 +1,15 @@
 {
   "posts": [
     {
+      "slug": "edit-page-test",
+      "title": "Edit page test",
+      "date": "2026-12-08",
+      "tags": [
+        "test"
+      ],
+      "excerpt": "Testing the admin page end to end. Bold and a link."
+    },
+    {
       "slug": "tunnelbot-is-live",
       "title": "TunnelBot is live",
       "date": "2026-12-09",
