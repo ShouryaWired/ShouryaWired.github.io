@@ -22,7 +22,12 @@ body {
   font-size: 16.5px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
+
+main { flex: 1; }
 
 .wrap {
   max-width: var(--max);
@@ -286,7 +291,7 @@ a { color: var(--text); }
 
 .article-body a {
   text-decoration: underline;
-  text-decoration-color: var(--hairline);
+  text-decoration-color: #9ca3af;
   text-underline-offset: 4px;
 }
 
