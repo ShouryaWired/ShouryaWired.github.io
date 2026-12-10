@@ -1,6 +1,6 @@
 {
   "name": "Shourya Mishra",
-  "role": "kSoftware developer",
+  "role": "Software developer",
   "intro": "I write Python and build tools around open-source LLMs. Everything I make is open on GitHub.",
   "email": "shouryawired@gmail.com",
   "github": "https://github.com/ShouryaWired",
@@ -8,7 +8,7 @@
     {
       "title": "TunnelBot",
       "url": "https://github.com/ShouryaWired/TunnelBot",
-      "description": "Runs a 27B LLM on free Colab GPUs and connects it to OpenCode through a Cloudflare tunnel."
+      "description": "Run a 27B LLM with 64K context on free cloud GPUs  Kaggle 2x T4 or Colab T4, using Ollama and tunneled straight into OpenCode via Cloudflare Quick Tunnels."
     }
   ]
 }
